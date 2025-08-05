@@ -44,30 +44,105 @@ public class Dataobject {
     @Autowired
     mailrepo mailrepo;
     public ResponseEntity<String> postData(DataObject dataObject) {
-        aboutMeRepository.save(dataObject.getAboutMe());
-        saveResume(dataObject.getDownloadResume());
-        footerRepository.save(dataObject.getFooter());
-        introTableRepository.save(dataObject.getIntroTable());
-        projectsRepository.save(dataObject.getProjects());
-        skillsTableRepository.save(dataObject.getSkillsTable());
-        noticeRepository.save(dataObject.getNotice());
 
-        return new ResponseEntity<>("Saved SucessFully ", HttpStatusCode.valueOf(200));
+        // AboutMe
+        AboutMe aboutMe = dataObject.getAboutMe();
+        if (aboutMe.getId() != null && aboutMeRepository.existsById(aboutMe.getId())) {
+            AboutMe existing = aboutMeRepository.findById(aboutMe.getId()).orElseThrow();
+            existing.setContent(aboutMe.getContent());
+            aboutMeRepository.save(existing);
+        } else {
+            aboutMe.setId(null); // force insert
+            aboutMeRepository.save(aboutMe);
+        }
+
+        // Resume
+        saveResume(dataObject.getDownloadResume());
+
+        // Footer
+        Footer footer = dataObject.getFooter();
+        if (footer != null) {
+            footer.setId(null); // always insert a new footer (or you can check with existsById)
+            footerRepository.save(footer);
+        }
+
+        // Intro Table
+        IntroTable intro = dataObject.getIntroTable();
+        if (intro != null) {
+            intro.setId(null); // always insert new
+            introTableRepository.save(intro);
+        }
+
+        // Projects
+        Projects project = dataObject.getProjects();
+        if (project != null) {
+            project.setId(null);
+            projectsRepository.save(project);
+        }
+
+        // Skills
+        SkillsTable skills = dataObject.getSkillsTable();
+        if (skills != null) {
+            skills.setId(null);
+            skillsTableRepository.save(skills);
+        }
+
+        // Notice
+        Notice notice = dataObject.getNotice();
+        if (notice != null) {
+            notice.setId(null);
+            noticeRepository.save(notice);
+        }
+
+        return new ResponseEntity<>("Saved Successfully", HttpStatus.OK);
     }
 
-    public ResponseEntity<DataObject> getAll(){
+
+    public ResponseEntity<DataObject> getAll() {
         DataObject dto = new DataObject();
 
-        dto.setAboutMe(aboutMeRepository.findTopByOrderByIdDesc());
-        dto.setIntroTable(introTableRepository.findTopByOrderByIdDesc());
-        dto.setProjects(projectsRepository.findTopByOrderByIdDesc());
-        dto.setFooter(footerRepository.findTopByOrderByIdDesc());
-        dto.setSkillsTable(skillsTableRepository.findTopByOrderByIdDesc());
-        dto.setDownloadResume(downloadResumeRepository.findTopByOrderByIdDesc());
-        log.info("Yhis is The Service class "+ footerRepository.findTopByOrderByIdDesc().getNodes().size());
-        dto.setNotice(noticeRepository.findTopByOrderByIdDesc());
+        log.info("Fetching AboutMe...");
+        var aboutMe = aboutMeRepository.findTopByOrderByIdDesc();
+        log.info("AboutMe: {}", aboutMe);
+        dto.setAboutMe(aboutMe);
+
+        log.info("Fetching IntroTable...");
+        var intro = introTableRepository.findTopByOrderByIdDesc();
+        log.info("IntroTable: {}", intro);
+        dto.setIntroTable(intro);
+
+        log.info("Fetching Projects...");
+        var projects = projectsRepository.findTopByOrderByIdDesc();
+        log.info("Projects: {}", projects);
+        dto.setProjects(projects);
+
+        log.info("Fetching Footer...");
+        Footer footer = footerRepository.findTopByOrderByIdDesc();
+        if (footer != null && footer.getNodes() != null) {
+            log.info("Footer nodes size: {}", footer.getNodes().size());
+            dto.setFooter(footer);
+        } else {
+            log.warn("Footer is null or has no nodes.");
+        }
+
+        log.info("Fetching SkillsTable...");
+        var skills = skillsTableRepository.findTopByOrderByIdDesc();
+        log.info("SkillsTable: {}", skills);
+        dto.setSkillsTable(skills);
+
+        log.info("Fetching DownloadResume...");
+        var resume = downloadResumeRepository.findTopByOrderByIdDesc();
+        log.info("DownloadResume: {}", resume);
+        dto.setDownloadResume(resume);
+
+        log.info("Fetching Notice...");
+        var notice = noticeRepository.findTopByOrderByIdDesc();
+        log.info("Notice: {}", notice);
+        dto.setNotice(notice);
+
         return new ResponseEntity<>(dto, HttpStatus.OK);
     }
+
 
     public ResponseEntity<Projects> getLatestProjects() {
        return new ResponseEntity<>(projectsRepository.findTopByOrderByIdDesc(),HttpStatus.OK);

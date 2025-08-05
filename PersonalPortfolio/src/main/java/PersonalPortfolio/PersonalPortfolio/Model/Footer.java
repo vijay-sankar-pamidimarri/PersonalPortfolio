@@ -18,11 +18,12 @@ public class Footer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @ElementCollection
-    @CollectionTable(name = "footer_node", joinColumns = @JoinColumn(name = "footer_id"))
-    private List<FooterNode> nodes;
-
-    // Getters and setters
+    @CollectionTable(
+            name = "footer_node",
+            joinColumns = @JoinColumn(name = "footer_id")
+    )
+    List<FooterNode> nodes;
 }

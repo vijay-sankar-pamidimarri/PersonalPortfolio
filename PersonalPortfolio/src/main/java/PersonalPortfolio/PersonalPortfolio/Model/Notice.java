@@ -17,7 +17,7 @@ import java.util.List;
 public class Notice {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    int id;
+    Integer id;
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "notice_notes", joinColumns = @JoinColumn(name = "notice_id"))
     List<Notes> li;
